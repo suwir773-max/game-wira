@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teka-Teki Lucu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Fredoka', sans-serif;
+    }
+    html, body, #app-wrapper {
+      height: 100%;
+      width: 100%;
+    }
+    @keyframes bounce-in {
+      0% { transform: scale(0.3); opacity: 0; }
+      50% { transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(236, 72, 153, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(236, 72, 153, 0.8); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes timer-danger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    .bounce-in { animation: bounce-in 0.6s ease-out; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .float { animation: float 3s ease-in-out infinite; }
+    .timer-danger { animation: timer-danger 0.5s ease-in-out infinite; }
+    .riddle-card {
+      background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
+      border: 4px solid #dc2626;
+    }
+    .input-field {
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(236, 72, 153, 0.5);
+      transition: all 0.3s;
+    }
+    .input-field:focus {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: #ec4899;
+      outline: none;
+    }
+    .hint-badge {
+      display: inline-block;
+      background: #fbbf24;
+      color: #78350f;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: bold;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0">
+  <div id="app-wrapper" class="w-full h-full overflow-auto" style="background: linear-gradient(135deg, #7c1d12 0%, #431407 50%, #92400e 100%);"><!-- Decorative elements -->
+   <div class="absolute top-10 left-10 text-6xl opacity-20 float" style="animation-delay: 0s;">
+    😂
+   </div>
+   <div class="absolute top-20 right-16 text-5xl opacity-20 float" style="animation-delay: 0.5s;">
+    🤣
+   </div>
+   <div class="absolute bottom-32 left-20 text-5xl opacity-20 float" style="animation-delay: 1s;">
+    😆
+   </div>
+   <div class="absolute bottom-20 right-10 text-6xl opacity-20 float" style="animation-delay: 1.5s;">
+    🤪
+   </div>
+   <div class="relative z-10 min-h-full flex flex-col items-center justify-center p-6"><!-- Header -->
+    <div class="text-center mb-6">
+     <h1 id="game-title" class="text-4xl md:text-5xl font-bold text-yellow-300 mb-2 drop-shadow-lg">😂 Teka-Teki Lucu 😂</h1>
+     <div class="flex items-center justify-center gap-2 flex-wrap text-white text-sm md:text-base">
+      <div class="bg-green-500/30 backdrop-blur px-3 py-1 rounded-full border border-green-400/50"><span class="text-green-300">💰 Poin:</span> <span id="score" class="font-bold text-green-400 ml-1">0</span>
+      </div>
+      <div class="bg-blue-500/30 backdrop-blur px-3 py-1 rounded-full border border-blue-400/50"><span class="text-blue-300">📋 Soal:</span> <span id="progress" class="font-bold text-blue-400 ml-1">1/10</span>
+      </div>
+      <div id="timer-container" class="bg-red-500/30 backdrop-blur px-3 py-1 rounded-full border border-red-400/50"><span class="text-red-300">⏱️ Waktu:</span> <span id="timer" class="font-bold text-red-400 ml-1">60</span>s
+      </div>
+     </div>
+    </div><!-- Game Card -->
+    <div class="w-full max-w-2xl">
+     <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-6 md:p-8 border border-white/20 shadow-2xl"><!-- Riddle Display -->
+      <div id="riddle-display" class="riddle-card rounded-2xl p-6 mb-6 pulse-glow">
+       <p class="text-red-900 text-center text-lg md:text-2xl font-bold leading-relaxed" id="riddle">Teka-teki akan ditampilkan di sini...</p>
+      </div><!-- Hint Section -->
+      <div class="mb-6">
+       <div class="flex items-center justify-between mb-2"><span class="text-amber-300 font-bold">💡 Petunjuk tersedia:</span>
+        <div class="flex gap-1"><span id="hint1" class="hint-badge">1</span> <span id="hint2" class="hint-badge">2</span> <span id="hint3" class="hint-badge">3</span>
+        </div>
+       </div>
+       <div class="grid grid-cols-3 gap-2"><button id="hint-btn-1" class="py-2 px-3 bg-amber-500/30 hover:bg-amber-500/50 text-amber-300 rounded-lg border border-amber-500/50 transition-all text-sm font-semibold"> Petunjuk 1 </button> <button id="hint-btn-2" class="py-2 px-3 bg-amber-500/30 hover:bg-amber-500/50 text-amber-300 rounded-lg border border-amber-500/50 transition-all text-sm font-semibold"> Petunjuk 2 </button> <button id="hint-btn-3" class="py-2 px-3 bg-amber-500/30 hover:bg-amber-500/50 text-amber-300 rounded-lg border border-amber-500/50 transition-all text-sm font-semibold"> Petunjuk 3 </button>
+       </div>
+       <div id="hint-display" class="hidden mt-3 bg-amber-500/20 border border-amber-500/40 rounded-xl p-3">
+        <p id="hint-text" class="text-amber-200 text-center text-sm"></p>
+       </div>
+      </div><!-- Answer Input -->
+      <div class="mb-6"><input id="answer-input" type="text" placeholder="Ketik jawaban di sini..." class="input-field w-full py-3 px-4 rounded-xl text-white placeholder-pink-300/50 text-center font-semibold text-base">
+      </div><!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-3 mb-4"><button id="submit-btn" class="py-3 px-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold rounded-xl shadow-lg transform hover:scale-105 transition-all text-sm md:text-base"> ✓ Jawab </button> <button id="skip-btn" class="py-3 px-4 bg-gradient-to-r from-slate-500 to-slate-600 hover:from-slate-600 hover:to-slate-700 text-white font-bold rounded-xl shadow-lg transform hover:scale-105 transition-all text-sm md:text-base"> ⏭️ Skip </button>
+      </div><!-- Message -->
+      <div id="message-container" class="text-center min-h-[70px] flex items-center justify-center">
+       <p id="message" class="text-lg font-medium"></p>
+      </div><!-- Next Button --> <button id="next-btn" class="hidden w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold rounded-xl shadow-lg transform hover:scale-105 transition-all"> Soal Selanjutnya → </button>
+     </div>
+    </div><!-- Game Over Screen -->
+    <div id="game-over-screen" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+     <div class="bg-gradient-to-br from-yellow-500 to-orange-600 rounded-3xl p-8 text-center max-w-md shadow-2xl border border-yellow-300/50 bounce-in">
+      <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">🎊 SELESAI! 🎊</h2>
+      <p class="text-white text-lg mb-2">Total Poin Mu:</p>
+      <p id="final-score" class="text-6xl font-bold text-yellow-200 mb-6">0</p>
+      <p id="score-message" class="text-white text-lg mb-6 font-semibold"></p><button id="restart-btn" class="w-full py-3 px-6 bg-white text-orange-600 font-bold rounded-xl shadow-lg hover:bg-yellow-50 transition-all"> 🔄 Main Lagi </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: '😂 Teka-Teki Lucu 😂',
+      total_questions: '10'
+    };
+
+    let config = { ...defaultConfig };
+
+    // Riddle data - HANYA TEKA-TEKI LUCU
+    const riddles = [
+      {
+        riddle: 'Apa yang memiliki mata tapi tidak bisa melihat?',
+        hints: ['Alat untuk menjahit', 'Benda kecil dan tajam', 'Biasa digunakan ibu rumah tangga'],
+        answer: 'jarum',
+      },
+      {
+        riddle: 'Apa yang bisa berbicara tapi tidak memiliki mulut?',
+        hints: ['Suara yang memantul', 'Terdengar di gua atau pegunungan', 'Mengulangi perkataan kita'],
+        answer: 'gema',
+      },
+      {
+        riddle: 'Saya memiliki kota tapi tidak ada rumah, pegunungan tapi tidak ada pohon, air tapi tidak ada ikan. Apa saya?',
+        hints: ['Alat untuk navigasi', 'Guru gunakan di kelas', 'Ada di dalam buku geografi'],
+        answer: 'peta',
+      },
+      {
+        riddle: 'Apa yang semakin banyak kamu ambil, semakin banyak kamu tinggalkan?',
+        hints: ['Jejak kaki', 'Meninggalkan tanda saat berjalan', 'Terlihat di pasir atau salju'],
+        answer: 'jejak',
+      },
+      {
+        riddle: 'Apa yang tidak pernah bergerak tapi selalu berlari?',
+        hints: ['Mengalir menuruni bukit', 'Tempat ikan tinggal', 'Kebutuhan utama makhluk hidup'],
+        answer: 'sungai',
+      },
+      {
+        riddle: 'Apa yang memiliki leher tapi tidak punya kepala?',
+        hints: ['Tempat menyimpan minuman', 'Bisa terbuat dari kaca', 'Sering diisi air'],
+        answer: 'botol',
+      },
+      {
+        riddle: 'Apa yang dapat berlari tapi tidak pernah berjalan?',
+        hints: ['Cairan bening', 'Mengalir dari keran', 'Penting untuk minum'],
+        answer: 'air',
+      },
+      {
+        riddle: 'Apa yang selalu naik tapi tidak pernah jatuh?',
+        hints: ['Berhubungan dengan waktu', 'Setiap hari bertambah', 'Bertambah setiap tahun'],
+        answer: 'umur',
+      },
+      {
+        riddle: 'Apa yang menjadi lebih basah saat dipukulkan?',
+        hints: ['Untuk mengeringkan tubuh', 'Biasa dipakai setelah mandi', 'Bahan tekstil'],
+        answer: 'handuk',
+      },
+      {
+        riddle: 'Saya punya dua sayap tapi tidak bisa terbang, punya banyak giginya. Apa saya?',
+        hints: ['Alat dapur', 'Untuk memotong makanan', 'Benda logam tajam'],
+        answer: 'gunting',
+      },
+      {
+        riddle: 'Apa yang memiliki jari tapi tidak bisa mengetik?',
+        hints: ['Ada di tangan', 'Bukan jari manusia', 'Ada di sarung tangan'],
+        answer: 'sarung tangan',
+      },
+      {
+        riddle: 'Saya memiliki wajah dan dua tangan tapi tidak punya kaki, apa saya?',
+        hints: ['Menunjukkan waktu', 'Digantung di dinding', 'Bulat atau persegi'],
+        answer: 'jam',
+      },
+      {
+        riddle: 'Apa yang punya 4 kaki tapi tidak bisa berjalan?',
+        hints: ['Furnitur rumah', 'Tempat makan', 'Bisa ada kursi di sebelahnya'],
+        answer: 'meja',
+      },
+      {
+        riddle: 'Apa yang mempunyai 6 wajah tapi hanya bisa melihat satu?',
+        hints: ['Benda permainan', 'Untuk keberuntungan', 'Ada angka 1-6'],
+        answer: 'dadu',
+      },
+      {
+        riddle: 'Saya memiliki 88 kunci tapi tidak bisa membuka pintu, apa saya?',
+        hints: ['Alat musik', 'Dimainkan dengan jari', 'Ada di ruang konser'],
+        answer: 'piano',
+      },
+      {
+        riddle: 'Apa yang dapat berlari di depan kamu tapi tidak pernah melampaui kamu?',
+        hints: ['Cahaya dari matahari', 'Panjangnya berubah sepanjang hari', 'Terlihat di tanah'],
+        answer: 'bayangan',
+      },
+      {
+        riddle: 'Saya bisa terbang tapi bukan burung, saya bisa menangis tapi tidak punya mata, apa saya?',
+        hints: ['Putih atau abu-abu', 'Di langit saat hujan', 'Terbuat dari air'],
+        answer: 'awan',
+      },
+      {
+        riddle: 'Apa yang semakin kamu makan semakin lapar?',
+        hints: ['Bukan makanan', 'Rasa dalam mulut', 'Kebalikan dari puasa'],
+        answer: 'garam',
+      },
+      {
+        riddle: 'Saya memiliki kota tapi penghuninya hanya serangga, apa saya?',
+        hints: ['Tempat serangga tinggal', 'Dibuat dari wax', 'Penghasil madu'],
+        answer: 'sarang lebah',
+      },
+      {
+        riddle: 'Apa yang tidak bisa dipotong tapi bisa dipisahkan?',
+        hints: ['Cahaya dari api', 'Bisa hilang dengan air', 'Dapat menyala kembali'],
+        answer: 'api',
+      }
+    ];
+
+    let currentRiddleIndex = 0;
+    let currentRiddle = null;
+    let score = 0;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let hintsUsed = [false, false, false];
+    let answered = false;
+    let shuffledRiddles = [];
+    let totalQuestions = 10;
+
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function updateHintBadges() {
+      for (let i = 0; i < 3; i++) {
+        const badge = document.getElementById(`hint${i + 1}`);
+        if (hintsUsed[i]) {
+          badge.style.opacity = '0.3';
+          badge.style.textDecoration = 'line-through';
+        } else {
+          badge.style.opacity = '1';
+          badge.style.textDecoration = 'none';
+        }
+      }
+    }
+
+    function startTimer() {
+      timeLeft = 60;
+      const timerEl = document.getElementById('timer');
+      const timerContainer = document.getElementById('timer-container');
+      
+      if (timerInterval) clearInterval(timerInterval);
+      
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        
+        if (timeLeft <= 10) {
+          timerContainer.classList.add('timer-danger');
+        } else {
+          timerContainer.classList.remove('timer-danger');
+        }
+        
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          if (!answered) {
+            handleTimeout();
+          }
+        }
+      }, 1000);
+    }
+
+    function handleTimeout() {
+      answered = true;
+      document.getElementById('answer-input').disabled = true;
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('skip-btn').disabled = true;
+      document.getElementById('message').textContent = '⏰ Waktu habis! Jawaban: ' + currentRiddle.answer;
+      document.getElementById('message').className = 'text-lg font-medium text-orange-400';
+      document.getElementById('next-btn').classList.remove('hidden');
+      disableHints();
+    }
+
+    function disableHints() {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`hint-btn-${i}`).disabled = true;
+        document.getElementById(`hint-btn-${i}`).classList.add('opacity-50');
+      }
+    }
+
+    function loadRiddle() {
+      if (currentRiddleIndex >= totalQuestions) {
+        endGame();
+        return;
+      }
+
+      currentRiddle = shuffledRiddles[currentRiddleIndex];
+      hintsUsed = [false, false, false];
+      answered = false;
+
+      // Reset UI
+      document.getElementById('riddle').textContent = currentRiddle.riddle;
+      document.getElementById('answer-input').value = '';
+      document.getElementById('answer-input').disabled = false;
+      document.getElementById('submit-btn').disabled = false;
+      document.getElementById('skip-btn').disabled = false;
+      document.getElementById('hint-display').classList.add('hidden');
+      document.getElementById('message').textContent = '';
+      document.getElementById('message').className = 'text-lg font-medium';
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('progress').textContent = (currentRiddleIndex + 1) + '/' + totalQuestions;
+
+      updateHintBadges();
+      
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`hint-btn-${i}`).disabled = false;
+        document.getElementById(`hint-btn-${i}`).classList.remove('opacity-50');
+      }
+
+      startTimer();
+      document.getElementById('answer-input').focus();
+    }
+
+    function checkAnswer() {
+      if (answered) return;
+      
+      clearInterval(timerInterval);
+      answered = true;
+      
+      const userAnswer = document.getElementById('answer-input').value.toLowerCase().trim();
+      const correctAnswer = currentRiddle.answer.toLowerCase().trim();
+      const message = document.getElementById('message');
+
+      document.getElementById('answer-input').disabled = true;
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('skip-btn').disabled = true;
+      disableHints();
+
+      if (userAnswer === correctAnswer) {
+        const points = Math.max(Math.floor(timeLeft * 0.5), 10);
+        score += points;
+        document.getElementById('score').textContent = score;
+        
+        message.textContent = `✅ BENAR! +${points} poin`;
+        message.className = 'text-lg font-medium text-emerald-400 bounce-in';
+      } else {
+        message.textContent = `❌ SALAH! Jawaban: ${currentRiddle.answer}`;
+        message.className = 'text-lg font-medium text-red-400 shake';
+      }
+
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function showHint(hintNumber) {
+      if (hintsUsed[hintNumber - 1]) return;
+      
+      hintsUsed[hintNumber - 1] = true;
+      document.getElementById(`hint-btn-${hintNumber}`).disabled = true;
+      document.getElementById(`hint-btn-${hintNumber}`).classList.add('opacity-50');
+      
+      document.getElementById('hint-text').textContent = currentRiddle.hints[hintNumber - 1];
+      document.getElementById('hint-display').classList.remove('hidden');
+      
+      updateHintBadges();
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      document.getElementById('final-score').textContent = score;
+      
+      let message = '';
+      if (score >= 500) {
+        message = '🏆 WOW! Kamu genius teka-teki!';
+      } else if (score >= 300) {
+        message = '🌟 Luar biasa! Kamu hebat!';
+      } else if (score >= 150) {
+        message = '👍 Bagus! Terus latihan!';
+      } else if (score >= 50) {
+        message = '😊 Tidak buruk, coba lagi!';
+      } else {
+        message = '💪 Jangan menyerah, coba lagi!';
+      }
+      
+      document.getElementById('score-message').textContent = message;
+      document.getElementById('game-over-screen').classList.remove('hidden');
+    }
+
+    function restartGame() {
+      currentRiddleIndex = 0;
+      score = 0;
+      shuffledRiddles = shuffleArray(riddles).slice(0, totalQuestions);
+      document.getElementById('score').textContent = '0';
+      document.getElementById('game-over-screen').classList.add('hidden');
+      loadRiddle();
+    }
+
+    function updateUI() {
+      document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+      totalQuestions = parseInt(config.total_questions) || 10;
+    }
+
+    // Event Listeners
+    document.getElementById('submit-btn').addEventListener('click', checkAnswer);
+    
+    document.getElementById('answer-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !answered) {
+        checkAnswer();
+      }
+    });
+
+    document.getElementById('skip-btn').addEventListener('click', () => {
+      if (answered) return;
+      clearInterval(timerInterval);
+      answered = true;
+      document.getElementById('answer-input').disabled = true;
+      document.getElementById('submit-btn').disabled = true;
+      document.getElementById('skip-btn').disabled = true;
+      document.getElementById('message').textContent = `⏭️ DILEWATI! Jawaban: ${currentRiddle.answer}`;
+      document.getElementById('message').className = 'text-lg font-medium text-slate-400';
+      document.getElementById('next-btn').classList.remove('hidden');
+      disableHints();
+    });
+
+    document.getElementById('hint-btn-1').addEventListener('click', () => showHint(1));
+    document.getElementById('hint-btn-2').addEventListener('click', () => showHint(2));
+    document.getElementById('hint-btn-3').addEventListener('click', () => showHint(3));
+
+    document.getElementById('next-btn').addEventListener('click', () => {
+      currentRiddleIndex++;
+      loadRiddle();
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', restartGame);
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['game_title', cfg.game_title || defaultConfig.game_title],
+          ['total_questions', cfg.total_questions || defaultConfig.total_questions]
+        ])
+      });
+    }
+
+    // Start game
+    totalQuestions = parseInt(config.total_questions) || 10;
+    shuffledRiddles = shuffleArray(riddles).slice(0, totalQuestions);
+    loadRiddle();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c7e1c54c17c601d',t:'MTc3MDA4MTY3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
